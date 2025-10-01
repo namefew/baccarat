@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baccarat API 接口文档</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        .endpoint {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .example {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            background-color: #fafafa;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .highlight {
+            background-color: #ffffcc;
+            font-weight: bold;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Baccarat API 接口文档</h1>
+    
+    <p>本文档详细说明了Baccarat相关的API接口，这些接口用于计算百家乐游戏中各种投注类型的期望值。</p>
+    
+    <h2>接口基础信息</h2>
+    <table>
+        <tr>
+            <th>项目</th>
+            <th>内容</th>
+        </tr>
+        <tr>
+            <td>基础路径</td>
+            <td><code>/baccarat</code></td>
+        </tr>
+        <tr>
+            <td>请求方式</td>
+            <td>POST / GET</td>
+        </tr>
+        <tr>
+            <td>数据格式</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td>返回格式</td>
+            <td>JSON</td>
+        </tr>
+    </table>
+    
+    <h2>接口列表</h2>
+    
+    <div class="endpoint">
+        <h3>1. 获取所有投注类型及其赔率</h3>
+        <p><strong>接口地址：</strong> <code>/baccarat/bet-types</code></p>
+        <p><strong>请求方式：</strong> GET</p>
+        <p><strong>说明：</strong> 获取所有支持的投注类型及其默认赔率信息。</p>
+        
+        <h4>请求示例</h4>
+        <div class="example">
+GET /baccarat/bet-types
+        </div>
+        
+        <h4>响应示例</h4>
+        <div class="example">
+{
+    "Banker": {
+        "name": "Banker",
+        "cnName": "庄",
+        "rates": [0.95]
+    },
+    "Player": {
+        "name": "Player",
+        "cnName": "闲",
+        "rates": [1.0]
+    },
+    "SuperLucky7": {
+        "name": "SuperLucky7",
+        "cnName": "超级幸运7",
+        "rates": [100.0, 40.0, 30.0]
+    }
+    // ... 其他投注类型
+}
+        </div>
+    </div>
+    
+    <div class="endpoint">
+        <h3>2. 自定义投注期望值计算</h3>
+        <p><strong>接口地址：</strong> <code>/baccarat/custom-exp</code></p>
+        <p><strong>请求方式：</strong> POST</p>
+        <p><strong>说明：</strong> 根据已开牌和自定义投注类型及赔率计算期望值。</p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>必需</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>openCards</td>
+                <td>Object</td>
+                <td>否</td>
+                <td>已开牌的计数，键是0-51的数字（代表牌），值是该牌已出现的次数</td>
+            </tr>
+            <tr>
+                <td>bets</td>
+                <td>Array of Object</td>
+                <td>是</td>
+                <td>投注类型列表</td>
+            </tr>
+        </table>
+        
+        <p><strong>bets数组中对象的属性：</strong></p>
+        <table>
+            <tr>
+                <th>属性名</th>
+                <th>类型</th>
+                <th>必需</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>type</td>
+                <td>String</td>
+                <td>是</td>
+                <td>投注类型枚举名称（如"SuperLucky7"）</td>
+            </tr>
+            <tr>
+                <td>rates</td>
+                <td>Array of Number</td>
+                <td>否</td>
+                <td>自定义赔率</td>
+            </tr>
+            <tr>
+                <td>name</td>
+                <td>String</td>
+                <td>否</td>
+                <td>显示名称</td>
+            </tr>
+        </table>
+        
+        <h4>请求示例</h4>
+        <div class="example">
+POST /baccarat/custom-exp
+Content-Type: application/json
+
+{
+    "openCards": {
+        "0": 1,
+        "13": 2,
+        "26": 7,
+        "27": 3,
+        "28": 1
+    },
+    "bets": [
+        {
+            "type": "SuperLucky7",
+            "name": "超级幸运7",
+            "rates": [100, 40, 30]
+        },
+        {
+            "type": "Big",
+            "name": "大",
+            "rates": [0.5]
+        }
+    ]
+}
+        </div>
+        
+        <h4>响应示例</h4>
+        <div class="example">
+{
+    "超级幸运7": 0.8529217203152051,
+    "大": 0.9247160747180043
+}
+        </div>
+    </div>
+    
+    <div class="endpoint">
+        <h3>3. 根据已开牌列表计算期望值</h3>
+        <p><strong>接口地址：</strong> <code>/baccarat/wm/exp-by-list</code></p>
+        <p><strong>请求方式：</strong> POST</p>
+        <p><strong>说明：</strong> 通过提供已开牌的列表来计算各种投注类型的期望值。</p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>必需</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>Request Body</td>
+                <td>Array of Integer</td>
+                <td>是</td>
+                <td>已开牌的列表，每个元素是0-51的数字，代表一张牌</td>
+            </tr>
+        </table>
+        
+        <h4>请求示例</h4>
+        <div class="example">
+POST /baccarat/wm/exp-by-list
+Content-Type: application/json
+
+[12,45,6,32,43,22,9,9,23,49,20,1,7,24,1,28,45,4,32,22,13,39,47]
+        </div>
+        
+        <h4>响应示例</h4>
+        <div class="example">
+{
+    "超级幸运7": 0.851381709338439,
+    "大": 0.9310543860629346,
+    "小": 0.9482426898951092,
+    "庄天牌": 0.8333313879901915,
+    "闲天牌": 0.8333313879901915,
+    "闲对": 0.8967128836267331,
+    "庄对": 0.8967128836267331
+}
+        </div>
+    </div>
+    
+    <div class="endpoint">
+        <h3>4. 根据已开牌计数计算期望值</h3>
+        <p><strong>接口地址：</strong> <code>/baccarat/wm/exp-by-count</code></p>
+        <p><strong>请求方式：</strong> POST</p>
+        <p><strong>说明：</strong> 通过提供已开牌的计数字典来计算各种投注类型的期望值。</p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>必需</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>Request Body</td>
+                <td>Object</td>
+                <td>是</td>
+                <td>已开牌的计数，键是0-51的数字（代表牌），值是该牌已出现的次数</td>
+            </tr>
+        </table>
+        
+        <h4>请求示例</h4>
+        <div class="example">
+POST /baccarat/wm/exp-by-count
+Content-Type: application/json
+
+{
+    "0": 1,
+    "13": 2,
+    "26": 7,
+    "27": 3,
+    "28":1
+}
+        </div>
+        
+        <h4>响应示例</h4>
+        <div class="example">
+{
+    "超级幸运7": 0.8529217203152051,
+    "大": 0.9247160747180043,
+    "小": 0.9588065421366596,
+    "庄天牌": 0.8395928743211362,
+    "闲天牌": 0.8395928743211362,
+    "闲对": 0.9025198198533517,
+    "庄对": 0.9025198198533517
+}
+        </div>
+    </div>
+    
+    <h2>牌面数字说明</h2>
+    <p>在请求参数中，每张牌使用一个0-51的数字来表示。这个数字包含了牌的花色和点数信息。</p>
+    
+    <h3>花色计算</h3>
+    <div class="example">
+花色 = card / 13 + 1
+点数 = card % 13 + 1
+    </div>
+    
+    <h3>花色对应表</h3>
+    <table>
+        <tr>
+            <th>数值</th>
+            <th>花色</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>黑桃</td>
+            <td>♠</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>红桃</td>
+            <td>♥</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>梅花</td>
+            <td>♣</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>方块</td>
+            <td>♦</td>
+        </tr>
+    </table>
+    
+    <h3>点数对应表</h3>
+    <table>
+        <tr>
+            <th>数值</th>
+            <th>牌面</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>A</td>
+        </tr>
+        <tr>
+            <td>2-10</td>
+            <td>对应2-10</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td>J</td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td>Q</td>
+        </tr>
+        <tr>
+            <td>13</td>
+            <td>K</td>
+        </tr>
+    </table>
+    
+    <h2>使用示例</h2>
+    <h3>JavaScript 示例</h3>
+    <div class="example">
+// 获取所有投注类型
+fetch('/baccarat/bet-types')
+.then(response => response.json())
+.then(data => {
+  console.log('投注类型:', data);
+});
+
+// 使用自定义投注期望值计算
+fetch('/baccarat/custom-exp', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    "openCards": {
+      "0": 1,
+      "13": 2,
+      "26": 7,
+      "27": 3,
+      "28": 1
+    },
+    "bets": [
+      {
+        "type": "SuperLucky7",
+        "name": "超级幸运7",
+        "rates": [100, 40, 30]
+      },
+      {
+        "type": "Big",
+        "name": "大",
+        "rates": [0.5]
+      }
+    ]
+  }),
+})
+.then(response => response.json())
+.then(data => {
+  console.log('期望值计算结果:', data);
+});
+
+// 使用 exp-by-list 接口
+fetch('/baccarat/wm/exp-by-list', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify([12,45,6,32,43,22,9,9,23,49,20,1,7,24,1,28,45,4,32,22,13,39,47]),
+})
+.then(response => response.json())
+.then(data => {
+  console.log('期望值计算结果:', data);
+});
+
+// 使用 exp-by-count 接口
+fetch('/baccarat/wm/exp-by-count', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    "0": 1,
+    "13": 2,
+    "26": 7,
+    "27": 3,
+    "28": 1
+  }),
+})
+.then(response => response.json())
+.then(data => {
+  console.log('期望值计算结果:', data);
+});
+    </div>
+</body>
+</html>
