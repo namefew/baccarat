@@ -20,11 +20,6 @@ public class HelpController {
         return "baccarat-api-doc";
     }
 
-    @GetMapping("/help")
-    public String cardExplanation() {
-        return "card-explanation";
-    }
-
     @GetMapping("/baccarat/api-doc")
     public String baccaratApiDoc() {
         return "baccarat-api-doc";

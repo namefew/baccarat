@@ -95,7 +95,10 @@ public class Baccarat extends Ma {
             }
         }
 
-        double[] pl = getLongBaoPeiLv();
+        double[] pl = BaccaratBetType.PlayerDragonBonus.rate.clone();
+        for(int i = 0; i < pl.length; i++){
+            pl[i]+=1;
+        }
         double result = 0.0;
         result += winCounts[9] * pl[0]; // 9点优势
         result += winCounts[8] * pl[1]; // 8点优势
@@ -139,7 +142,10 @@ public class Baccarat extends Ma {
             }
         }
 
-        double[] pl = getLongBaoPeiLv();
+        double[] pl = BaccaratBetType.BankerDragonBonus.rate.clone();
+        for(int i = 0; i < pl.length; i++){
+            pl[i]+=1;
+        }
         double result = 0.0;
         result += winCounts[9] * pl[0]; // 9点优势
         result += winCounts[8] * pl[1]; // 8点优势
@@ -187,6 +193,9 @@ public class Baccarat extends Ma {
         }
         r+=c(countPai(9),2);
         return r/total;
+    }
+    public double expNatural(){
+        return rNature()*2 * (1+BaccaratBetType.Natural.rate[0]);
     }
 
     public double rSmall() {
@@ -390,6 +399,9 @@ public class Baccarat extends Ma {
         return sum/(double)p(countPai(),6);
     }
 
+    public double expBigTiger(){
+        return rZBig6()*(BaccaratBetType.BigTiger.rate[0]+1);
+    }
     /**
      * 闲家以7点 不补牌 胜出的期望
      * 闲以2张牌，7点胜出，赔率为1:14
@@ -403,7 +415,7 @@ public class Baccarat extends Ma {
      * @return
      */
     public double expBigDragon() {
-        return rXBig7() * 31;
+        return rXBig7() * (BaccaratBetType.BigDragon.rate[0]+1);
     }
     /**
      * 闲家以7点不补牌胜出的概率
@@ -718,7 +730,7 @@ public class Baccarat extends Ma {
         return (rPurePair )*26 ; //1:25 赔率 1:200赔率
     }
 
-    public double expPurePair(){
+    public double expPerfectPair(){
         long purePair = 0;
         long purePairPair = 0;
 
@@ -772,7 +784,9 @@ public class Baccarat extends Ma {
         return atLeastOnePair * 1.0 / total;
     }
 
-
+    public double expSuperPair(){
+        return rSuperPair()*(1+BaccaratBetType.SuperPair.rate[0]);
+    }
 
     /**
      * 幸运7 闲家未补牌并以7点获胜 1:6
@@ -796,6 +810,13 @@ public class Baccarat extends Ma {
         double xz5_76= rXZ5_76();
         double xz6_76 = rXZ6_76();
         result += xz5_76*(BaccaratBetType.SuperLucky7.rate[1]+1)+xz6_76*(BaccaratBetType.SuperLucky7.rate[0]+1);
+        return result;
+    }
+    public double expDragonTigerFight(){
+        double result = (BaccaratBetType.DragonTigerFight.rate[2]+1)*rXZ4_76();
+        double xz5_76= rXZ5_76();
+        double xz6_76 = rXZ6_76();
+        result += xz5_76*(BaccaratBetType.DragonTigerFight.rate[1]+1)+xz6_76*(BaccaratBetType.DragonTigerFight.rate[0]+1);
         return result;
     }
     private double rXZ4_76(){
@@ -1007,11 +1028,11 @@ public class Baccarat extends Ma {
         // 这部分计算比较复杂，需要仔细处理重复计算
 
         // 计算期望
-        double pOnePair = (double) (onePairCombinations/3.0+threeSameCombinations) / totalCombinations;
-        double pTwoPair = (double) twoPairCombinations/3.0 / totalCombinations;
+        double pOnePair = (onePairCombinations/3.0+threeSameCombinations) / totalCombinations;
+        double pTwoPair = twoPairCombinations/3.0 / totalCombinations;
         double pFourSame = (double) fourSameCombinations / totalCombinations;
 
-        return pOnePair * 5 + pTwoPair * 21 + pFourSame * 101;
+        return pOnePair * (BaccaratBetType.TigerPair.rate[2]+1) + pTwoPair * (BaccaratBetType.TigerPair.rate[1]+1) + pFourSame * (BaccaratBetType.TigerPair.rate[0]+1);
     }
 
     public double rPlayerNature() {
@@ -1038,6 +1059,9 @@ public class Baccarat extends Ma {
             }
         }
         return z2 * 1.0D / p(countPai(), 4) + (1.0D - rSmall()) * z3 / total;
+    }
+    public double expBanker(){
+        return rZWin() * (1+BaccaratBetType.Banker.rate[0])+ rTie();
     }
     public double rXWin() {
         long x2 = 0L;
@@ -1428,10 +1452,10 @@ public class Baccarat extends Ma {
         log.info("{} {} {}", BaccaratBetType.Big.cnName, pock.rBig(), pock.expBig());
         log.info("{} {} {}", BaccaratBetType.BankerPair.cnName,pock.rBankerPair(), pock.expBankerPair());
         log.info("{} {} {}", BaccaratBetType.PlayerPair.cnName, pock.rPlayerPair(), pock.expPlayerPair());
-        log.info("{} {} {}", BaccaratBetType.PerfectPair.cnName, pock.rPerfectPair(),pock.expPurePair());
+        log.info("{} {} {}", BaccaratBetType.PerfectPair.cnName, pock.rPerfectPair(),pock.expPerfectPair());
         log.info("{} {}", BaccaratBetType.TigerPair.cnName,pock.expTigerPair());
-        log.info("{} {}  {}", BaccaratBetType.SuperPair.cnName, pock.rSuperPair(), pock.rSuperPair()*(1+BaccaratBetType.SuperPair.rate[0]));
-        log.info("{} {} {}", BaccaratBetType.Natural.cnName, pock.rNature()*2, pock.rNature()*2 * (1+BaccaratBetType.Natural.rate[0]));
+        log.info("{} {}  {}", BaccaratBetType.SuperPair.cnName, pock.rSuperPair(), pock.expSuperPair());
+        log.info("{} {} {}", BaccaratBetType.Natural.cnName, pock.rNature(), pock.expNatural());
         log.info("{} {} {}", BaccaratBetType.PlayerNatural.cnName, pock.rPlayerNature(), pock.expBankerNature());
         log.info("{} {}  {}", BaccaratBetType.BankerNatural.cnName, pock.rBankerNature(),pock.expPlayerNature());
 
@@ -1446,18 +1470,19 @@ public class Baccarat extends Ma {
             log.info("超和({}) {}  {}",i,r,superTie[i]*r+r);
         }
         log.info("{} {} {}",BaccaratBetType.SuperPair.cnName,pock.rBankerPair(),pock.rBankerPair()*(1+BaccaratBetType.SuperPair.rate[0]));
-        log.info("{} {} {}",BaccaratBetType.PerfectPair.cnName,pock.rPerfectPair(),pock.expPurePair()*(1+BaccaratBetType.PerfectPair.rate[1]));
+        log.info("{} {} {}",BaccaratBetType.PerfectPair.cnName,pock.rPerfectPair(),pock.expPerfectPair());
         log.info("{} {} {}",BaccaratBetType.SuperLucky7.cnName,pock.rXZ4_76() +pock.rXZ5_76()+pock.rXZ6_76(),pock.expSuperLucky7());
         log.info("{} {} {}",BaccaratBetType.Lucky6.cnName,pock.rZBig6()+ pock.rZSmall6(),pock.expLucky6());
         log.info("{} {} {}",BaccaratBetType.Lucky7.cnName,pock.rXSmall7()+pock.rXSmall7(),pock.expLucky7());
-        log.info("{} {} {}",BaccaratBetType.BigTiger.cnName,pock.rZBig6(),pock.rZBig6()*(BaccaratBetType.BigTiger.rate[0]+1));
+        log.info("{} {} {}",BaccaratBetType.BigTiger.cnName,pock.rZBig6(),pock.expBigTiger());
         log.info("{} {} {}",BaccaratBetType.SmallTiger.cnName, pock.rZSmall6(),pock.expSmallTiger());
         log.info("{} {} {}",BaccaratBetType.TigerTie.cnName, pock.rTigerTie(),pock.expTigerTie());
 
         log.info("{} {} {}",BaccaratBetType.Dragon7.cnName,pock.rDragon7(),pock.expDragon7());
         log.info("{} {} {}",BaccaratBetType.Pandas8.cnName,pock.rPandas8(), pock.expPandas8());
-        log.info("{} {} {}",BaccaratBetType.SmallDragon.cnName,pock.rXSmall7(),pock.rXSmall7()*(1+BaccaratBetType.SmallDragon.rate[0]));
-        log.info("{} {} {}",BaccaratBetType.BigDragon.cnName,pock.rXBig7(),pock.rXBig7()*(1+BaccaratBetType.BigDragon.rate[0]));
+        log.info("{} {} {}",BaccaratBetType.SmallDragon.cnName,pock.rXSmall7(),pock.expSmallDragon());
+        log.info("{} {} {}",BaccaratBetType.BigDragon.cnName,pock.rXBig7(),pock.expBigDragon());
+        log.info("{} {} {}",BaccaratBetType.DragonTigerFight.cnName,pock.rXZ4_76() +pock.rXZ5_76()+pock.rXZ6_76(),pock.expDragonTigerFight());
         long total = 0;
         int pai = pock.countPai();
         for(int i=0;i<=9;i++){

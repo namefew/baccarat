@@ -725,7 +725,7 @@ public class MockBaccarat {
     }
     private static boolean mockpurePair(int shift, Baccarat bj, int round, List<Pocker> pz, List<Pocker> px, MockContext xContext,double gate) {
         if(round>50)return false;
-        double exp =bj.expPurePair();
+        double exp =bj.expPerfectPair();
         if(exp>=gate) {
             double result = 0;
             if (px.size() >= 2 && px.get(0).equals(px.get(1)) && pz.size() >= 2 && pz.get(0).equals(pz.get(1))) {

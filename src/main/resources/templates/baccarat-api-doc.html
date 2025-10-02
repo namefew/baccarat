@@ -53,6 +53,40 @@
             padding: 2px 4px;
             border-radius: 3px;
         }
+        .card-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .card-image {
+            text-align: center;
+            width: 80px;
+        }
+        .card-image img {
+            width: 60px;
+            height: 80px;
+        }
+        .card-image .value {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        .example2 {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            background-color: #fafafa;
+        }
+        .highlight {
+            background-color: #ffffcc;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -101,17 +135,14 @@ GET /baccarat/bet-types
         <div class="example">
 {
     "Banker": {
-        "name": "Banker",
         "cnName": "庄",
         "rates": [0.95]
     },
     "Player": {
-        "name": "Player",
         "cnName": "闲",
         "rates": [1.0]
     },
     "SuperLucky7": {
-        "name": "SuperLucky7",
         "cnName": "超级幸运7",
         "rates": [100.0, 40.0, 30.0]
     }
@@ -121,145 +152,8 @@ GET /baccarat/bet-types
     </div>
     
     <div class="endpoint">
-        <h3>2. 自定义投注期望值计算</h3>
-        <p><strong>接口地址：</strong> <code>/baccarat/custom-exp</code></p>
-        <p><strong>请求方式：</strong> POST</p>
-        <p><strong>说明：</strong> 根据已开牌和自定义投注类型及赔率计算期望值。</p>
-        
-        <h4>请求参数</h4>
-        <table>
-            <tr>
-                <th>参数名</th>
-                <th>类型</th>
-                <th>必需</th>
-                <th>说明</th>
-            </tr>
-            <tr>
-                <td>openCards</td>
-                <td>Object</td>
-                <td>否</td>
-                <td>已开牌的计数，键是0-51的数字（代表牌），值是该牌已出现的次数</td>
-            </tr>
-            <tr>
-                <td>bets</td>
-                <td>Array of Object</td>
-                <td>是</td>
-                <td>投注类型列表</td>
-            </tr>
-        </table>
-        
-        <p><strong>bets数组中对象的属性：</strong></p>
-        <table>
-            <tr>
-                <th>属性名</th>
-                <th>类型</th>
-                <th>必需</th>
-                <th>说明</th>
-            </tr>
-            <tr>
-                <td>type</td>
-                <td>String</td>
-                <td>是</td>
-                <td>投注类型枚举名称（如"SuperLucky7"）</td>
-            </tr>
-            <tr>
-                <td>rates</td>
-                <td>Array of Number</td>
-                <td>否</td>
-                <td>自定义赔率</td>
-            </tr>
-            <tr>
-                <td>name</td>
-                <td>String</td>
-                <td>否</td>
-                <td>显示名称</td>
-            </tr>
-        </table>
-        
-        <h4>请求示例</h4>
-        <div class="example">
-POST /baccarat/custom-exp
-Content-Type: application/json
-
-{
-    "openCards": {
-        "0": 1,
-        "13": 2,
-        "26": 7,
-        "27": 3,
-        "28": 1
-    },
-    "bets": [
-        {
-            "type": "SuperLucky7",
-            "name": "超级幸运7",
-            "rates": [100, 40, 30]
-        },
-        {
-            "type": "Big",
-            "name": "大",
-            "rates": [0.5]
-        }
-    ]
-}
-        </div>
-        
-        <h4>响应示例</h4>
-        <div class="example">
-{
-    "超级幸运7": 0.8529217203152051,
-    "大": 0.9247160747180043
-}
-        </div>
-    </div>
-    
-    <div class="endpoint">
-        <h3>3. 根据已开牌列表计算期望值</h3>
-        <p><strong>接口地址：</strong> <code>/baccarat/wm/exp-by-list</code></p>
-        <p><strong>请求方式：</strong> POST</p>
-        <p><strong>说明：</strong> 通过提供已开牌的列表来计算各种投注类型的期望值。</p>
-        
-        <h4>请求参数</h4>
-        <table>
-            <tr>
-                <th>参数名</th>
-                <th>类型</th>
-                <th>必需</th>
-                <th>说明</th>
-            </tr>
-            <tr>
-                <td>Request Body</td>
-                <td>Array of Integer</td>
-                <td>是</td>
-                <td>已开牌的列表，每个元素是0-51的数字，代表一张牌</td>
-            </tr>
-        </table>
-        
-        <h4>请求示例</h4>
-        <div class="example">
-POST /baccarat/wm/exp-by-list
-Content-Type: application/json
-
-[12,45,6,32,43,22,9,9,23,49,20,1,7,24,1,28,45,4,32,22,13,39,47]
-        </div>
-        
-        <h4>响应示例</h4>
-        <div class="example">
-{
-    "超级幸运7": 0.851381709338439,
-    "大": 0.9310543860629346,
-    "小": 0.9482426898951092,
-    "庄天牌": 0.8333313879901915,
-    "闲天牌": 0.8333313879901915,
-    "闲对": 0.8967128836267331,
-    "庄对": 0.8967128836267331
-}
-        </div>
-    </div>
-    
-    <div class="endpoint">
-        <h3>4. 根据已开牌计数计算期望值</h3>
-        <p><strong>接口地址：</strong> <code>/baccarat/wm/exp-by-count</code></p>
+        <h3>2. 根据已开牌计数计算期望值</h3>
+        <p><strong>接口地址：</strong> <code>/baccarat/exp</code></p>
         <p><strong>请求方式：</strong> POST</p>
         <p><strong>说明：</strong> 通过提供已开牌的计数字典来计算各种投注类型的期望值。</p>
         
@@ -272,49 +166,62 @@ Content-Type: application/json
                 <th>说明</th>
             </tr>
             <tr>
-                <td>Request Body</td>
-                <td>Object</td>
+                <td>openCards</td>
+                <td>Dict</td>
                 <td>是</td>
-                <td>已开牌的计数，键是0-51的数字（代表牌），值是该牌已出现的次数</td>
+                <td>已开牌的计数，键是牌编码数字(0-51 / 101-413)(代表牌)，值是该牌已出现的次数</td>
+            </tr>
+            <tr>
+                <td>types</td>
+                <td>Array of String</td>
+                <td>是</td>
+                <td>要计算期望值的投注类型列表, 例如:["Banker", "Player"] <a href="/baccarat/bet-types">获取所有投注类型</a></td>
             </tr>
         </table>
         
         <h4>请求示例</h4>
         <div class="example">
-POST /baccarat/wm/exp-by-count
+POST /baccarat/exp
 Content-Type: application/json
 
 {
-    "0": 1,
-    "13": 2,
-    "26": 7,
-    "27": 3,
-    "28":1
+    "openCards": {
+        "0": 1,
+        "13": 2,
+        "26": 7,
+        "27": 3,
+        "28":1
+    },
+    "types": ["SuperLucky7", "Big"]
 }
         </div>
         
         <h4>响应示例</h4>
         <div class="example">
 {
-    "超级幸运7": 0.8529217203152051,
-    "大": 0.9247160747180043,
-    "小": 0.9588065421366596,
-    "庄天牌": 0.8395928743211362,
-    "闲天牌": 0.8395928743211362,
-    "闲对": 0.9025198198533517,
-    "庄对": 0.9025198198533517
+    "SuperLucky7": 0.8529217203152051,
+    "Big": 0.9247160747180043
 }
         </div>
     </div>
     
     <h2>牌面数字说明</h2>
-    <p>在请求参数中，每张牌使用一个0-51的数字来表示。这个数字包含了牌的花色和点数信息。</p>
+    <p>在请求参数中，每张牌使用一个0-51/101-413的数字来表示。这个数字card包含了牌的花色和点数信息。</p>
     
-    <h3>花色计算</h3>
-    <div class="example">
+    <h3>编码方式0-51计算</h3>
+    <div class="example2">
 花色 = card / 13 + 1
+        </br>
 点数 = card % 13 + 1
     </div>
+    
+    <h3>另一种编码方式101-413计算</h3>
+    <div class="example2">
+花色 = card / 100
+        </br>
+点数 = (card % 100) % 14
+    </div>
+    <p>注意：在这种编码方式中，编码是不连续的。</p>
     
     <h3>花色对应表</h3>
     <table>
@@ -326,25 +233,25 @@ Content-Type: application/json
         <tr>
             <td>1</td>
             <td>黑桃</td>
-            <td>♠</td>
+            <td style="color: black;">♠</td>
         </tr>
         <tr>
             <td>2</td>
             <td>红桃</td>
-            <td>♥</td>
+            <td style="color: red;">♥</td>
         </tr>
         <tr>
             <td>3</td>
             <td>梅花</td>
-            <td>♣</td>
+            <td style="color: black;">♣</td>
         </tr>
         <tr>
             <td>4</td>
             <td>方块</td>
-            <td>♦</td>
+            <td style="color: red;">♦</td>
         </tr>
     </table>
-    
+
     <h3>点数对应表</h3>
     <table>
         <tr>
@@ -372,81 +279,232 @@ Content-Type: application/json
             <td>K</td>
         </tr>
     </table>
-    
-    <h2>使用示例</h2>
-    <h3>JavaScript 示例</h3>
-    <div class="example">
-// 获取所有投注类型
-fetch('/baccarat/bet-types')
-.then(response => response.json())
-.then(data => {
-  console.log('投注类型:', data);
-});
 
-// 使用自定义投注期望值计算
-fetch('/baccarat/custom-exp', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    "openCards": {
-      "0": 1,
-      "13": 2,
-      "26": 7,
-      "27": 3,
-      "28": 1
-    },
-    "bets": [
-      {
-        "type": "SuperLucky7",
-        "name": "超级幸运7",
-        "rates": [100, 40, 30]
-      },
-      {
-        "type": "Big",
-        "name": "大",
-        "rates": [0.5]
-      }
-    ]
-  }),
-})
-.then(response => response.json())
-.then(data => {
-  console.log('期望值计算结果:', data);
-});
+    <h2>完整对应关系</h2>
+    <p>以下是所有实际牌面与数字的对应关系：</p>
 
-// 使用 exp-by-list 接口
-fetch('/baccarat/wm/exp-by-list', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify([12,45,6,32,43,22,9,9,23,49,20,1,7,24,1,28,45,4,32,22,13,39,47]),
-})
-.then(response => response.json())
-.then(data => {
-  console.log('期望值计算结果:', data);
-});
+    <h3>黑桃 (Spades) </h3>
+    <div class="card-images">
+        <div class="card-image">
+            <img th:src="@{/graphics/aces.jpg}" alt="黑桃A">
+            <div class="value">0 (101)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/2s.jpg}" alt="黑桃2">
+            <div class="value">1 (102)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/3s.jpg}" alt="黑桃3">
+            <div class="value">2 (103)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/4s.jpg}" alt="黑桃4">
+            <div class="value">3 (104)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/5s.jpg}" alt="黑桃5">
+            <div class="value">4 (105)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/6s.jpg}" alt="黑桃6">
+            <div class="value">5 (106)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/7s.jpg}" alt="黑桃7">
+            <div class="value">6 (107)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/8s.jpg}" alt="黑桃8">
+            <div class="value">7 (108)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/9s.jpg}" alt="黑桃9">
+            <div class="value">8 (109)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/10s.jpg}" alt="黑桃10">
+            <div class="value">9 (110)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/jacks.jpg}" alt="黑桃J">
+            <div class="value">10 (111)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/queens.jpg}" alt="黑桃Q">
+            <div class="value">11 (112)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/kings.jpg}" alt="黑桃K">
+            <div class="value">12 (113)</div>
+        </div>
+    </div>
 
-// 使用 exp-by-count 接口
-fetch('/baccarat/wm/exp-by-count', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    "0": 1,
-    "13": 2,
-    "26": 7,
-    "27": 3,
-    "28": 1
-  }),
-})
-.then(response => response.json())
-.then(data => {
-  console.log('期望值计算结果:', data);
-});
+    <h3>红桃 (Hearts)</h3>
+    <div class="card-images">
+        <div class="card-image">
+            <img th:src="@{/graphics/aceh.jpg}" alt="红桃A">
+            <div class="value">13 (201)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/2h.jpg}" alt="红桃2">
+            <div class="value">14 (202)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/3h.jpg}" alt="红桃3">
+            <div class="value">15 (203)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/4h.jpg}" alt="红桃4">
+            <div class="value">16 (204)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/5h.jpg}" alt="红桃5">
+            <div class="value">17 (205)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/6h.jpg}" alt="红桃6">
+            <div class="value">18 (206)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/7h.jpg}" alt="红桃7">
+            <div class="value">19 (207)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/8h.jpg}" alt="红桃8">
+            <div class="value">20 (208)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/9h.jpg}" alt="红桃9">
+            <div class="value">21 (209)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/10h.jpg}" alt="红桃10">
+            <div class="value">22 (210)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/jackh.jpg}" alt="红桃J">
+            <div class="value">23 (211)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/queenh.jpg}" alt="红桃Q">
+            <div class="value">24 (212)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/kingh.jpg}" alt="红桃K">
+            <div class="value">25 (213)</div>
+        </div>
+    </div>
+
+    <h3>梅花 (Clubs)</h3>
+    <div class="card-images">
+        <div class="card-image">
+            <img th:src="@{/graphics/acec.jpg}" alt="梅花A">
+            <div class="value">26 (301)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/2c.jpg}" alt="梅花2">
+            <div class="value">27 (302)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/3c.jpg}" alt="梅花3">
+            <div class="value">28 (303)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/4c.jpg}" alt="梅花4">
+            <div class="value">29 (304)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/5c.jpg}" alt="梅花5">
+            <div class="value">30 (305)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/6c.jpg}" alt="梅花6">
+            <div class="value">31 (306)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/7c.jpg}" alt="梅花7">
+            <div class="value">32 (307)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/8c.jpg}" alt="梅花8">
+            <div class="value">33 (308)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/9c.jpg}" alt="梅花9">
+            <div class="value">34 (309)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/10c.jpg}" alt="梅花10">
+            <div class="value">35 (310)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/jackc.jpg}" alt="梅花J">
+            <div class="value">36 (311)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/queenc.jpg}" alt="梅花Q">
+            <div class="value">37 (312)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/kingc.jpg}" alt="梅花K">
+            <div class="value">38 (313)</div>
+        </div>
+    </div>
+
+    <h3>方块 (Diamonds) </h3>
+    <div class="card-images">
+        <div class="card-image">
+            <img th:src="@{/graphics/aced.jpg}" alt="方块A">
+            <div class="value">39 (401)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/2d.jpg}" alt="方块2">
+            <div class="value">40 (402)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/3d.jpg}" alt="方块3">
+            <div class="value">41 (403)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/4d.jpg}" alt="方块4">
+            <div class="value">42 (404)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/5d.jpg}" alt="方块5">
+            <div class="value">43 (405)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/6d.jpg}" alt="方块6">
+            <div class="value">44 (406)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/7d.jpg}" alt="方块7">
+            <div class="value">45 (407)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/8d.jpg}" alt="方块8">
+            <div class="value">46 (408)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/9d.jpg}" alt="方块9">
+            <div class="value">47 (409)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/10d.jpg}" alt="方块10">
+            <div class="value">48 (410)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/jackd.jpg}" alt="方块J">
+            <div class="value">49 (411)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/queend.jpg}" alt="方块Q">
+            <div class="value">50 (412)</div>
+        </div>
+        <div class="card-image">
+            <img th:src="@{/graphics/kingd.jpg}" alt="方块K">
+            <div class="value">51 (413)</div>
+        </div>
     </div>
 </body>
 </html>
